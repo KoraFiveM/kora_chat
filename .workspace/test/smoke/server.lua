@@ -1,5 +1,5 @@
 local scriptDir = debug.getinfo(1, 'S').source:match('@?(.*/)') or './'
-local root = scriptDir .. '../../'
+local root = scriptDir .. '../../../'
 package.path = scriptDir .. '../?.lua;' .. package.path
 local H = require('harness')
 
