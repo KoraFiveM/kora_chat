@@ -28,7 +28,7 @@ enable scripts, remote styles, event handlers, or arbitrary inline CSS.
 
 ## Testing and build
 
-Run `test/run.sh` for Lua smoke coverage. The frontend is built with
+Run `.workspace/test/run.sh` for Lua smoke coverage. The frontend is built with
 `pnpm typecheck`, `pnpm test`, and `pnpm build`; `web/build` is committed and
 must never be edited by hand.
 
