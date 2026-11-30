@@ -124,3 +124,7 @@ Full documentation: see [docs/](docs/index.md).
 ## Configuration
 
 Settings live in `config.lua`. Debug output is off by default.
+
+## Licence
+
+GPL-3.0, see [LICENSE](LICENSE).
