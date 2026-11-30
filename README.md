@@ -114,3 +114,13 @@ provided `chat` identity. Compatibility templates are sanitized and external
 chat theme scripts/styles are intentionally unsupported.
 
 Full documentation: see [docs/](docs/index.md).
+
+## Install
+
+1. Install with the [Kora installer](https://github.com/KoraFiveM/kora-installer) or the [txAdmin recipe](https://github.com/KoraFiveM/txAdminRecipe), or copy this folder into your `resources` directory.
+2. Make sure its dependencies start first: `kora_theme`, `kora_lib`, `kora_core`.
+3. Add `ensure kora_chat` to your `server.cfg`.
+
+## Configuration
+
+Settings live in `config.lua`. Debug output is off by default.
