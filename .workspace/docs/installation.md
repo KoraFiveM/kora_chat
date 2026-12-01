@@ -61,7 +61,7 @@ Kora Chat is an event-driven, React-NUI chat replacement built on Kora Lib: prox
 - `kora_theme` - its client bridge (`@kora_theme/client/bridge.lua`) is loaded and the `/me` bubble colours use `exports.kora_theme:getColours` and `getPlayerTheme`.
 - `kora_hud` - optional and not declared. Used when started; see [UI](./ui.md).
 
-The manifest excerpt above is abbreviated: the real `fxmanifest.lua` also sets `author`, `version` and `description` and a `qa_feature` test entry. The release version is the `version` field of `fxmanifest.lua`.
+The manifest excerpt above is abbreviated: the real `fxmanifest.lua` also sets `author`, `version` and `description`. The release version is the `version` field of `fxmanifest.lua`.
 
 ## Next steps
 
