@@ -113,7 +113,7 @@ client `addMessage`/`addSuggestion` and server `addMessage`,
 provided `chat` identity. Compatibility templates are sanitized and external
 chat theme scripts/styles are intentionally unsupported.
 
-Full documentation: see [docs/](docs/index.md).
+Full documentation: see [.workspace/docs/](.workspace/docs/index.md).
 
 ## Install
 
