@@ -11,7 +11,9 @@ local LOGIN_STATE = 'kora_core:loggedIn'
 -- where chat must remain unavailable.
 local chatEnabled = LocalPlayer and LocalPlayer.state[LOGIN_STATE] == true or false
 
-if SetTextChatEnabled then SetTextChatEnabled(false) end
+if SetTextChatEnabled then
+    SetTextChatEnabled(false)
+end
 
 local function send(action, data)
     SendNUIMessage({ action = action, data = data })
@@ -40,7 +42,9 @@ local function setInputLayout(layout)
         end
     end
 
-    if nuiReady then send('kora_chat:inputOffset', inputLayout) end
+    if nuiReady then
+        send('kora_chat:inputOffset', inputLayout)
+    end
 end
 
 AddEventHandler('kora_chat:setInputLayout', setInputLayout)
@@ -48,8 +52,12 @@ AddEventHandler('kora_chat:setInputLayout', setInputLayout)
 local editing = false
 
 local function loadHudInputLayout()
-    if type(GetResourceState) ~= 'function' or GetResourceState('kora_hud') ~= 'started' then return end
-    local ok, layout = pcall(function() return exports['kora_hud']:getLayout() end)
+    if type(GetResourceState) ~= 'function' or GetResourceState('kora_hud') ~= 'started' then
+        return
+    end
+    local ok, layout = pcall(function()
+        return exports['kora_hud']:getLayout()
+    end)
     if ok and type(layout) == 'table' then
         local offset = layout.offsets and layout.offsets.chatInput or {}
         setInputLayout({ x = offset.x or 0, y = offset.y or 0, scale = layout.scales and layout.scales.chatInput })
@@ -77,11 +85,15 @@ local function setPrefs(settings)
     local fade = tonumber(settings.fadeSeconds)
     local opacity = tonumber(settings.opacity)
     prefs = {
-        fadeSeconds = fade and fade == fade and math.max(0, math.min(60, math.floor(fade + 0.5))) or defaultFadeSeconds(),
-        opacity = opacity and opacity == opacity and math.max(20, math.min(100, math.floor(opacity + 0.5))) or defaultOpacity(),
+        fadeSeconds = fade and fade == fade and math.max(0, math.min(60, math.floor(fade + 0.5)))
+            or defaultFadeSeconds(),
+        opacity = opacity and opacity == opacity and math.max(20, math.min(100, math.floor(opacity + 0.5)))
+            or defaultOpacity(),
         feedWhenClosed = settings.feedWhenClosed ~= false,
     }
-    if nuiReady then send('kora_chat:prefs', prefs) end
+    if nuiReady then
+        send('kora_chat:prefs', prefs)
+    end
 end
 
 -- Registration with the /ui editor (kora_hud). Optional: without kora_hud, or
@@ -107,11 +119,14 @@ local measured
 
 local function uiEditorWanted()
     return Config.chat.playerSettings ~= false
-        and type(GetResourceState) == 'function' and GetResourceState('kora_hud') == 'started'
+        and type(GetResourceState) == 'function'
+        and GetResourceState('kora_hud') == 'started'
 end
 
 local function registerWithEditor()
-    if not uiEditorWanted() then return end
+    if not uiEditorWanted() then
+        return
+    end
     local geometry = measured or estimatedGeometry()
     pcall(function()
         exports['kora_hud']:registerUiElement({
@@ -127,12 +142,34 @@ local function registerWithEditor()
             scaleMin = 0.75,
             scaleMax = 1.5,
             settings = {
-                { key = 'fadeSeconds', label = Kora.lang('ui.fade_messages_after'), type = 'range', min = 0, max = 60, step = 1,
-                  default = defaultFadeSeconds(), unit = 's', zeroLabel = Kora.lang('ui.never'),
-                  description = Kora.lang('ui.fade_messages_description') },
-                { key = 'opacity', label = Kora.lang('ui.background_opacity'), type = 'range', min = 20, max = 100, step = 5,
-                  default = defaultOpacity(), unit = '%' },
-                { key = 'feedWhenClosed', label = Kora.lang('ui.show_messages_when_closed'), type = 'toggle', default = true },
+                {
+                    key = 'fadeSeconds',
+                    label = Kora.lang('ui.fade_messages_after'),
+                    type = 'range',
+                    min = 0,
+                    max = 60,
+                    step = 1,
+                    default = defaultFadeSeconds(),
+                    unit = 's',
+                    zeroLabel = Kora.lang('ui.never'),
+                    description = Kora.lang('ui.fade_messages_description'),
+                },
+                {
+                    key = 'opacity',
+                    label = Kora.lang('ui.background_opacity'),
+                    type = 'range',
+                    min = 20,
+                    max = 100,
+                    step = 5,
+                    default = defaultOpacity(),
+                    unit = '%',
+                },
+                {
+                    key = 'feedWhenClosed',
+                    label = Kora.lang('ui.show_messages_when_closed'),
+                    type = 'toggle',
+                    default = true,
+                },
             },
         })
     end)
@@ -141,7 +178,9 @@ end
 -- kora_hud tells us where the chat goes: right after registering, while the
 -- player drags it in /ui (preview), on Save/Cancel and on reset.
 AddEventHandler('kora_hud:ui:apply', function(owner, id, layout)
-    if owner ~= GetCurrentResourceName() or id ~= UI_ID or type(layout) ~= 'table' then return end
+    if owner ~= GetCurrentResourceName() or id ~= UI_ID or type(layout) ~= 'table' then
+        return
+    end
     setInputLayout({ x = layout.x, y = layout.y, scale = layout.scale })
     setPrefs(layout.settings)
 end)
@@ -149,13 +188,21 @@ end)
 AddEventHandler('kora_hud:ui:ready', registerWithEditor)
 
 local function cleanInput(value)
-    if type(value) ~= 'string' then return nil end
+    if type(value) ~= 'string' then
+        return nil
+    end
     value = value:gsub('[%z\1-\8\11\12\14-\31]', ''):match('^%s*(.-)%s*$')
-    if value == '' then return nil end
+    if value == '' then
+        return nil
+    end
 
     local length = utf8.len(value)
-    if not length then return nil end
-    if length <= Config.chat.maxMessageLength then return value, false end
+    if not length then
+        return nil
+    end
+    if length <= Config.chat.maxMessageLength then
+        return value, false
+    end
 
     local offset = utf8.offset(value, Config.chat.maxMessageLength + 1)
     return offset and value:sub(1, offset - 1) or value, true
@@ -164,7 +211,9 @@ end
 local function warnPlayer(kind)
     local warnings = Config.chatWarnings
     local text = warnings.enabled and warnings[kind]
-    if type(text) ~= 'string' or text == '' then return end
+    if type(text) ~= 'string' or text == '' then
+        return
+    end
     Kora.notify.send({
         title = warnings.title,
         message = text:format(Config.chat.maxMessageLength),
@@ -183,7 +232,9 @@ end
 
 local function setChatEnabled(enabled)
     chatEnabled = enabled == true
-    if chatEnabled then return end
+    if chatEnabled then
+        return
+    end
 
     -- Logging out must immediately release NUI focus and must not leave an
     -- attempted open queued for the next NUI-ready handshake.
@@ -197,16 +248,28 @@ AddEventHandler('kora_hud:ui:editing', function(active)
     editing = active == true
     if editing then
         pendingOpen = false
-        if inputOpen then closeInput() end
+        if inputOpen then
+            closeInput()
+        end
     end
-    if nuiReady then send('kora_chat:editing', editing) end
+    if nuiReady then
+        send('kora_chat:editing', editing)
+    end
 end)
 
 local function openInput()
-    if not chatEnabled then return end
-    if editing then return end
-    if inputOpen then return end
-    if IsNuiFocused and IsNuiFocused() then return end
+    if not chatEnabled then
+        return
+    end
+    if editing then
+        return
+    end
+    if inputOpen then
+        return
+    end
+    if IsNuiFocused and IsNuiFocused() then
+        return
+    end
     if not nuiReady then
         pendingOpen = true
         return
@@ -239,13 +302,19 @@ Kora.keybind.add({
 })
 
 local function addMessage(message)
-    if type(message) == 'string' then message = { args = { message } } end
-    if type(message) ~= 'table' then return end
+    if type(message) == 'string' then
+        message = { args = { message } }
+    end
+    if type(message) ~= 'table' then
+        return
+    end
     send('kora_chat:message', message)
 end
 
 local function addSuggestion(name, help, params)
-    if type(name) ~= 'string' then return end
+    if type(name) ~= 'string' then
+        return
+    end
     local key = name:sub(1, 1) == '/' and name or ('/' .. name)
     removedSuggestions[key:lower()] = nil
     send('kora_chat:suggestionAdd', { name = name, help = help or '', params = params or {} })
@@ -264,13 +333,17 @@ end)
 RegisterNetEvent('chat:addMessage', addMessage)
 RegisterNetEvent('chat:addSuggestion', addSuggestion)
 RegisterNetEvent('chat:addSuggestions', function(suggestions)
-    if type(suggestions) ~= 'table' then return end
+    if type(suggestions) ~= 'table' then
+        return
+    end
     for _, suggestion in ipairs(suggestions) do
         addSuggestion(suggestion.name, suggestion.help, suggestion.params)
     end
 end)
 RegisterNetEvent('chat:removeSuggestion', function(name)
-    if type(name) ~= 'string' then return end
+    if type(name) ~= 'string' then
+        return
+    end
     local key = name:sub(1, 1) == '/' and name or ('/' .. name)
     removedSuggestions[key:lower()] = true
     send('kora_chat:suggestionRemove', name)
@@ -301,8 +374,12 @@ end)
 --- name only when Config.chat.showActionAuthor is on.
 local function overheadText(entry)
     local text = entry.message
-    if Config.chat.showActionAuthor ~= false then text = ('%s %s'):format(entry.author, text) end
-    if Config.chat.showActionAsterisk == true then text = '* ' .. text end
+    if Config.chat.showActionAuthor ~= false then
+        text = ('%s %s'):format(entry.author, text)
+    end
+    if Config.chat.showActionAsterisk == true then
+        text = '* ' .. text
+    end
     return text
 end
 
@@ -311,10 +388,14 @@ local overheadStyle, overheadStyleAt
 
 --- A kora_theme colour key or '#RRGGBB' string as r, g, b; nil when unusable.
 local function overheadColour(setting, palette)
-    if type(setting) ~= 'string' then return nil end
+    if type(setting) ~= 'string' then
+        return nil
+    end
     local hex = palette[setting] or setting
     local r, g, b = hex:match('^#(%x%x)(%x%x)(%x%x)$')
-    if not r then return nil end
+    if not r then
+        return nil
+    end
     return tonumber(r, 16), tonumber(g, 16), tonumber(b, 16)
 end
 
@@ -323,23 +404,37 @@ end
 --- unavailable (plain text3d is used then). Without overheadThemed only the name is coloured.
 local function getOverheadStyle(now)
     local themed = Config.chat.overheadThemed == true
-    if not themed and not (Config.chat.overheadColourName ~= false and Config.chat.showActionAuthor ~= false) then return nil end
-    if overheadStyleAt and now - overheadStyleAt < 2000 then return overheadStyle end
+    if not themed and not (Config.chat.overheadColourName ~= false and Config.chat.showActionAuthor ~= false) then
+        return nil
+    end
+    if overheadStyleAt and now - overheadStyleAt < 2000 then
+        return overheadStyle
+    end
     overheadStyleAt = now
     overheadStyle = nil
 
     local ok, palette = pcall(function()
         return exports.kora_theme:getColours(exports.kora_theme:getPlayerTheme())
     end)
-    if not ok or type(palette) ~= 'table' then return nil end
+    if not ok or type(palette) ~= 'table' then
+        return nil
+    end
 
     local style = {}
     style.nameR, style.nameG, style.nameB = overheadColour(Config.chat.overheadNameColour, palette)
     style.textR, style.textG, style.textB = overheadColour(Config.chat.overheadTextColour, palette)
-    if themed then style.bgR, style.bgG, style.bgB = overheadColour(Config.chat.overheadBackground, palette) end
-    if not themed then style.textR, style.textG, style.textB = nil, nil, nil end
-    if not style.nameR then style.nameR, style.nameG, style.nameB = 255, 255, 255 end
-    if not style.textR then style.textR, style.textG, style.textB = 255, 255, 255 end
+    if themed then
+        style.bgR, style.bgG, style.bgB = overheadColour(Config.chat.overheadBackground, palette)
+    end
+    if not themed then
+        style.textR, style.textG, style.textB = nil, nil, nil
+    end
+    if not style.nameR then
+        style.nameR, style.nameG, style.nameB = 255, 255, 255
+    end
+    if not style.textR then
+        style.textR, style.textG, style.textB = 255, 255, 255
+    end
     style.bgA = math.max(0, math.min(255, math.floor(tonumber(Config.chat.overheadBackgroundAlpha) or 170)))
     overheadStyle = style
     return style
@@ -368,9 +463,13 @@ end
 --- background box, anchored to the same world position as the plain text3d bubble.
 local function drawThemedOverhead(position, entry, style)
     local origin = GetEntityCoords(PlayerPedId())
-    if #(origin - vector3(position.x, position.y, position.z)) > Config.chat.localRange then return end
+    if #(origin - vector3(position.x, position.y, position.z)) > Config.chat.localRange then
+        return
+    end
     local onScreen, screenX, screenY = World3dToScreen2d(position.x, position.y, position.z)
-    if not onScreen then return end
+    if not onScreen then
+        return
+    end
 
     local name = Config.chat.showActionAuthor ~= false and entry.author or ''
     local body = Config.chat.showActionAsterisk == true and ('* ' .. entry.message) or entry.message
@@ -384,12 +483,16 @@ local function drawThemedOverhead(position, entry, style)
     end
 
     local left, top = screenX - total / 2, screenY - height / 2
-    if name ~= '' then overheadSegment(left, top, name, style.nameR, style.nameG, style.nameB) end
+    if name ~= '' then
+        overheadSegment(left, top, name, style.nameR, style.nameG, style.nameB)
+    end
     overheadSegment(left + nameWidth + gap, top, body, style.textR, style.textG, style.textB)
 end
 
 local function startOverheadThread()
-    if overheadThreadRunning then return end
+    if overheadThreadRunning then
+        return
+    end
     overheadThreadRunning = true
 
     CreateThread(function()
@@ -397,7 +500,9 @@ local function startOverheadThread()
             local now = GetGameTimer()
             for serverId, messages in pairs(overhead) do
                 for index = #messages, 1, -1 do
-                    if messages[index].expiresAt <= now then table.remove(messages, index) end
+                    if messages[index].expiresAt <= now then
+                        table.remove(messages, index)
+                    end
                 end
 
                 if #messages == 0 then
@@ -428,7 +533,9 @@ local function startOverheadThread()
                     end
                 end
             end
-            if next(overhead) then Wait(0) end
+            if next(overhead) then
+                Wait(0)
+            end
         end
 
         overheadThreadRunning = false
@@ -436,13 +543,17 @@ local function startOverheadThread()
 end
 
 RegisterNetEvent('kora_chat:message', function(payload)
-    if type(payload) ~= 'table' then return end
+    if type(payload) ~= 'table' then
+        return
+    end
     addMessage(payload)
 
     if payload.overhead and type(payload.source) == 'number' and type(payload.message) == 'string' then
         local entries = overhead[payload.source] or {}
         overhead[payload.source] = entries
-        while #entries >= Config.chat.overheadLimitPerPlayer do table.remove(entries, 1) end
+        while #entries >= Config.chat.overheadLimitPerPlayer do
+            table.remove(entries, 1)
+        end
         entries[#entries + 1] = {
             author = tostring(payload.author or ''),
             message = payload.message,
@@ -453,14 +564,22 @@ RegisterNetEvent('kora_chat:message', function(payload)
 end)
 
 local function refreshNativeCommands()
-    if not GetRegisteredCommands then return end
+    if not GetRegisteredCommands then
+        return
+    end
     local suggestions = {}
     for _, command in ipairs(GetRegisteredCommands()) do
         local name = command.name
         local suggestionName = type(name) == 'string' and ('/' .. name) or nil
-        if type(name) == 'string' and name ~= '' and name:sub(1, 1) ~= '+' and name:sub(1, 1) ~= '-'
-            and name ~= 'kora_chat_open' and not removedSuggestions[suggestionName:lower()]
-            and IsAceAllowed(('command.%s'):format(name)) then
+        if
+            type(name) == 'string'
+            and name ~= ''
+            and name:sub(1, 1) ~= '+'
+            and name:sub(1, 1) ~= '-'
+            and name ~= 'kora_chat_open'
+            and not removedSuggestions[suggestionName:lower()]
+            and IsAceAllowed(('command.%s'):format(name))
+        then
             suggestions[#suggestions + 1] = { name = suggestionName, help = '', params = {} }
         end
     end
@@ -469,7 +588,9 @@ end
 
 local function clearChatCommandName()
     local settings = Config.clearChat
-    if type(settings) ~= 'table' or settings.enabled ~= true then return nil end
+    if type(settings) ~= 'table' or settings.enabled ~= true then
+        return nil
+    end
     local name = type(settings.command) == 'string' and settings.command:gsub('^/+', '') or 'clearchat'
     return name:match('^[%w_:%.%-]+$') and name or 'clearchat'
 end
@@ -490,7 +611,9 @@ RegisterNUICallback('kora_chat:ready', function(_, cb)
     -- over-limit message reaches kora_chat:submit and is rejected/warned instead of
     -- being silently cut in the UI.
     local uiConfig = {}
-    for key, value in pairs(Config.chat) do uiConfig[key] = value end
+    for key, value in pairs(Config.chat) do
+        uiConfig[key] = value
+    end
     uiConfig.maxMessageLength = Config.chat.maxMessageLength + 1
     send('kora_chat:init', {
         config = uiConfig,
@@ -501,7 +624,9 @@ RegisterNUICallback('kora_chat:ready', function(_, cb)
     send('kora_chat:editing', editing)
     registerWithEditor()
     refreshNativeCommands()
-    if clearChatName then addSuggestion(clearChatName, 'Clear your own chat history', {}) end
+    if clearChatName then
+        addSuggestion(clearChatName, 'Clear your own chat history', {})
+    end
     TriggerServerEvent('chat:init')
 
     if pendingOpen then
@@ -513,33 +638,44 @@ end)
 RegisterNUICallback('kora_chat:submit', function(data, cb)
     closeInput()
     cb({ ok = true })
-    if not chatEnabled then return end
-    if type(data) ~= 'table' or data.cancelled == true or type(data.message) ~= 'string' then return end
+    if not chatEnabled then
+        return
+    end
+    if type(data) ~= 'table' or data.cancelled == true or type(data.message) ~= 'string' then
+        return
+    end
 
     local message, truncated = cleanInput(data.message)
-    if not message then return end
+    if not message then
+        return
+    end
     if truncated then
-        if Config.chatWarnings.overLimitAction == 'reject' then return warnPlayer('tooLong') end
+        if Config.chatWarnings.overLimitAction == 'reject' then
+            return warnPlayer('tooLong')
+        end
         warnPlayer('truncated')
     end
     if message:sub(1, 1) == '/' then
         local command = message:sub(2)
-        if command ~= '' then ExecuteCommand(command) end
+        if command ~= '' then
+            ExecuteCommand(command)
+        end
     else
         TriggerServerEvent('kora_chat:send', message)
     end
 end)
 
 RegisterNUICallback('kora_chat:suggest', function(data, cb)
-    if not chatEnabled then cb({}); return end
-    if type(data) ~= 'table' then cb({}); return end
-    local result = Kora.callback.trigger(
-        'kora_chat:commandSuggestions',
-        data.command,
-        data.argumentIndex,
-        data.query,
-        data.args
-    )
+    if not chatEnabled then
+        cb({})
+        return
+    end
+    if type(data) ~= 'table' then
+        cb({})
+        return
+    end
+    local result =
+        Kora.callback.trigger('kora_chat:commandSuggestions', data.command, data.argumentIndex, data.query, data.args)
     cb(type(result) == 'table' and result or {})
 end)
 
@@ -549,38 +685,54 @@ end)
 local lastGeometryAt = 0
 RegisterNUICallback('kora_chat:geometry', function(data, cb)
     cb({ ok = true })
-    if type(data) ~= 'table' or type(data.rect) ~= 'table' or type(data.defaultOffset) ~= 'table' then return end
+    if type(data) ~= 'table' or type(data.rect) ~= 'table' or type(data.defaultOffset) ~= 'table' then
+        return
+    end
     local now = GetGameTimer()
-    if now - lastGeometryAt < 500 then return end
+    if now - lastGeometryAt < 500 then
+        return
+    end
     lastGeometryAt = now
     local function fraction(value, min, max)
         value = tonumber(value)
-        if not value or value ~= value then return nil end
+        if not value or value ~= value then
+            return nil
+        end
         return math.max(min, math.min(max, value))
     end
     local rect = {
-        x = fraction(data.rect.x, 0, 1), y = fraction(data.rect.y, 0, 1),
-        w = fraction(data.rect.w, 0.01, 1), h = fraction(data.rect.h, 0.01, 1),
+        x = fraction(data.rect.x, 0, 1),
+        y = fraction(data.rect.y, 0, 1),
+        w = fraction(data.rect.w, 0.01, 1),
+        h = fraction(data.rect.h, 0.01, 1),
     }
     local offset = { x = fraction(data.defaultOffset.x, -1, 1), y = fraction(data.defaultOffset.y, -1, 1) }
-    if not (rect.x and rect.y and rect.w and rect.h and offset.x and offset.y) then return end
+    if not (rect.x and rect.y and rect.w and rect.h and offset.x and offset.y) then
+        return
+    end
     measured = { rect = rect, defaultOffset = offset }
     if uiEditorWanted() then
-        pcall(function() exports['kora_hud']:updateUiElement(UI_ID, measured) end)
+        pcall(function()
+            exports['kora_hud']:updateUiElement(UI_ID, measured)
+        end)
     end
 end)
 
 AddEventHandler('onClientResourceStart', function(resource)
     SetTimeout(500, refreshNativeCommands)
     -- kora_hud started after us: register (kora_hud:ui:ready also covers it).
-    if resource == 'kora_hud' then SetTimeout(250, registerWithEditor) end
+    if resource == 'kora_hud' then
+        SetTimeout(250, registerWithEditor)
+    end
 end)
 
 AddEventHandler('onClientResourceStop', function(resource)
     if resource == GetCurrentResourceName() then
         closeInput()
         pendingOpen = false
-        if SetTextChatEnabled then SetTextChatEnabled(true) end
+        if SetTextChatEnabled then
+            SetTextChatEnabled(true)
+        end
     else
         SetTimeout(500, refreshNativeCommands)
     end
